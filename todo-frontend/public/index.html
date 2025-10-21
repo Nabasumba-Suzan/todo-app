@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo App - Task Progress</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container { 
+            max-width: 800px; 
+            margin: 0 auto; 
+            background: white; 
+            padding: 30px; 
+            border-radius: 15px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 { 
+            font-size: 2.5em; 
+            margin-bottom: 10px; 
+            color: #2c3e50;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .subtitle { 
+            color: #7f8c8d; 
+            font-size: 1.1em;
+        }
+
+        /* Progress Dashboard */
+        .progress-dashboard {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border: 2px solid #e9ecef;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .dashboard-title {
+            text-align: center;
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 25px 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+        
+        .total-card { border-left-color: #3498db; }
+        .completed-card { border-left-color: #27ae60; }
+        .pending-card { border-left-color: #f39c12; }
+        
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        
+        .total-card .stat-number { color: #3498db; }
+        .completed-card .stat-number { color: #27ae60; }
+        .pending-card .stat-number { color: #f39c12; }
+        
+        .stat-label {
+            font-size: 1em;
+            color: #7f8c8d;
+            font-weight: 500;
+        }
+        
+        .stat-description {
+            font-size: 0.85em;
+            color: #95a5a6;
+            margin-top: 8px;
+        }
+
+        /* Task List */
+        .task-list { 
+            margin-bottom: 20px; 
+        }
+        
+        .task-item { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            padding: 18px; 
+            margin-bottom: 12px; 
+            border-radius: 10px; 
+            border-left: 4px solid; 
+            transition: all 0.3s ease; 
+        }
+        
+        /* Pending Task Style - YELLOW */
+        .task-item.pending { 
+            background: #fff3cd; 
+            border-left-color: #f39c12; 
+            border: 1px solid #ffeaa7;
+        }
+        
+        /* Completed Task Style - GREEN */
+        .task-item.completed { 
+            background: #d4edda; 
+            border-left-color: #27ae60; 
+            border: 1px solid #c3e6cb;
+        }
+        
+        .task-item:hover { 
+            transform: translateX(5px); 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1); 
+        }
+        
+        .task-content { 
+            display: flex; 
+            align-items: center; 
+            gap: 15px; 
+            flex: 1; 
+        }
+        
+        .task-checkbox { 
+            transform: scale(1.4); 
+            cursor: pointer; 
+        }
+        
+        .task-text { 
+            flex: 1; 
+            cursor: pointer; 
+            font-size: 16px; 
+            font-weight: 500;
+        }
+        
+        .task-item.completed .task-text { 
+            text-decoration: line-through; 
+            color: #7f8c8d; 
+        }
+        
+        /* Status Buttons */
+        .status-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .status-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .pending-btn {
+            background: #f39c12;
+            color: white;
+        }
+        
+        .pending-btn:hover {
+            background: #e67e22;
+        }
+        
+        .completed-btn {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .completed-btn:hover {
+            background: #229954;
+        }
+        
+        .delete-btn { 
+            background: #e74c3c; 
+            padding: 8px 16px; 
+            border-radius: 6px; 
+            font-weight: 600;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .delete-btn:hover { 
+            background: #c0392b; 
+        }
+
+        /* Task Status Indicator */
+        .task-status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        /* Task Form */
+        .task-form { 
+            display: flex; 
+            gap: 12px; 
+            margin-bottom: 25px; 
+        }
+        
+        #taskInput { 
+            flex: 1; 
+            padding: 15px; 
+            border: 2px solid #bdc3c7; 
+            border-radius: 8px; 
+            font-size: 16px; 
+            transition: border-color 0.3s ease;
+        }
+        
+        #taskInput:focus { 
+            outline: none; 
+            border-color: #3498db; 
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+        
+        button { 
+            padding: 15px 25px; 
+            background: #3498db; 
+            color: white; 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-size: 16px; 
+            font-weight: 600;
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
+        
+        button:hover { 
+            background: #2980b9; 
+            transform: translateY(-2px);
+        }
+
+        /* Empty State */
+        .empty-state { 
+            text-align: center; 
+            padding: 60px 20px; 
+            color: #7f8c8d; 
+        }
+        
+        .empty-state h3 { 
+            margin-bottom: 15px; 
+            color: #2c3e50; 
+            font-size: 1.4em;
+        }
+        
+        .empty-state p {
+            font-size: 1.1em;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .task-form {
+                flex-direction: column;
+            }
+            
+            .task-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .task-content {
+                width: 100%;
+            }
+            
+            .status-buttons {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Todo Progress Dashboard</h1>
+            <p class="subtitle">Track your tasks and completion progress</p>
+        </header>
+
+        <!-- Progress Dashboard -->
+        <div class="progress-dashboard">
+            <div class="dashboard-title">
+                📈 Your Task Statistics
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card total-card">
+                    <div class="stat-number" id="totalTasks">0</div>
+                    <div class="stat-label">Total Tasks</div>
+                    <div class="stat-description">All tasks created</div>
+                </div>
+                
+                <div class="stat-card completed-card">
+                    <div class="stat-number" id="completedTasks">0</div>
+                    <div class="stat-label">Completed</div>
+                    <div class="stat-description">Tasks finished</div>
+                </div>
+                
+                <div class="stat-card pending-card">
+                    <div class="stat-number" id="pendingTasks">0</div>
+                    <div class="stat-label">Pending</div>
+                    <div class="stat-description">Tasks remaining</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Task Form -->
+        <form class="task-form" id="taskForm">
+            <input type="text" id="taskInput" placeholder="✏️ Enter a new task..." required>
+            <button type="submit">Add Task</button>
+        </form>
+
+        <!-- Task List -->
+        <div class="task-list" id="taskList">
+            <div class="empty-state">
+                <h3>No tasks yet</h3>
+                <p>Add your first task to see your progress!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api/tasks';
+        let tasks = [];
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTasks();
+            document.getElementById('taskForm').addEventListener('submit', addTask);
+        });
+
+        async function loadTasks() {
+            try {
+                console.log('🔄 Loading tasks from backend...');
+                const response = await fetch(API_BASE);
+                if (!response.ok) throw new Error('Server error');
+                
+                tasks = await response.json();
+                console.log(`✅ Loaded ${tasks.length} tasks from backend`);
+                console.log('Tasks:', tasks);
+                
+                renderTasks();
+                updateProgressDashboard();
+            } catch (error) {
+                console.error('Error loading tasks:', error);
+                document.getElementById('taskList').innerHTML = `
+                    <div class="empty-state">
+                        <h3>Cannot connect to server</h3>
+                        <p>Make sure the server is running on port 5000</p>
+                    </div>
+                `;
+            }
+        }
+
+        async function addTask(e) {
+            e.preventDefault();
+            const input = document.getElementById('taskInput');
+            const title = input.value.trim();
+            
+            if (!title) return;
+
+            try {
+                console.log(`➕ Adding new task: "${title}"`);
+                const response = await fetch(API_BASE, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title })
+                });
+                
+                if (response.ok) {
+                    console.log('✅ Task added successfully (should be PENDING)');
+                    input.value = '';
+                    await loadTasks();
+                } else {
+                    throw new Error('Failed to add task');
+                }
+            } catch (error) {
+                console.error('Error adding task:', error);
+                alert('Error adding task. Please try again.');
+            }
+        }
+
+        async function markAsPending(id) {
+            try {
+                console.log(`⏳ Marking task ${id} as PENDING`);
+                const response = await fetch(`${API_BASE}/${id}/pending`, {
+                    method: 'PATCH'
+                });
+                
+                if (response.ok) {
+                    console.log('✅ Task marked as PENDING');
+                    await loadTasks();
+                } else {
+                    throw new Error('Failed to mark task as pending');
+                }
+            } catch (error) {
+                console.error('Error marking task as pending:', error);
+                alert('Error updating task. Please try again.');
+            }
+        }
+
+        async function markAsCompleted(id) {
+            try {
+                console.log(`✅ Marking task ${id} as COMPLETED`);
+                const response = await fetch(`${API_BASE}/${id}/complete`, {
+                    method: 'PATCH'
+                });
+                
+                if (response.ok) {
+                    console.log('✅ Task marked as COMPLETED');
+                    await loadTasks();
+                } else {
+                    throw new Error('Failed to mark task as completed');
+                }
+            } catch (error) {
+                console.error('Error marking task as completed:', error);
+                alert('Error updating task. Please try again.');
+            }
+        }
+
+        async function toggleTask(id) {
+            try {
+                console.log(`🔄 Toggling task ${id}`);
+                const response = await fetch(`${API_BASE}/${id}`, {
+                    method: 'PUT'
+                });
+                
+                if (response.ok) {
+                    console.log('✅ Task toggled successfully');
+                    await loadTasks();
+                } else {
+                    throw new Error('Failed to update task');
+                }
+            } catch (error) {
+                console.error('Error updating task:', error);
+                alert('Error updating task. Please try again.');
+            }
+        }
+
+        async function deleteTask(id) {
+            if (!confirm('Are you sure you want to delete this task?')) return;
+
+            try {
+                console.log(`🗑️ Deleting task ${id}`);
+                const response = await fetch(`${API_BASE}/${id}`, {
+                    method: 'DELETE'
+                });
+                
+                if (response.ok) {
+                    console.log('✅ Task deleted successfully');
+                    await loadTasks();
+                } else {
+                    throw new Error('Failed to delete task');
+                }
+            } catch (error) {
+                console.error('Error deleting task:', error);
+                alert('Error deleting task. Please try again.');
+            }
+        }
+
+        function renderTasks() {
+            const taskList = document.getElementById('taskList');
+            
+            if (tasks.length === 0) {
+                taskList.innerHTML = `
+                    <div class="empty-state">
+                        <h3>No tasks yet</h3>
+                        <p>Add your first task to see your progress!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            console.log(`🎨 Rendering ${tasks.length} tasks`);
+            taskList.innerHTML = tasks.map(task => `
+                <div class="task-item ${task.completed ? 'completed' : 'pending'}">
+                    <div class="task-content">
+                        <input 
+                            type="checkbox" 
+                            class="task-checkbox" 
+                            ${task.completed ? 'checked' : ''}
+                            onchange="toggleTask(${task.id})"
+                        >
+                        <span class="task-text" onclick="toggleTask(${task.id})">
+                            ${escapeHtml(task.title)}
+                        </span>
+                        <div class="task-status ${task.completed ? 'status-completed' : 'status-pending'}">
+                            ${task.completed ? '✅ Completed' : '⏳ Pending'}
+                        </div>
+                    </div>
+                    <div class="status-buttons">
+                        <button class="status-btn pending-btn" onclick="markAsPending(${task.id})" ${task.completed ? '' : 'disabled'}>
+                            ⏳ Pending
+                        </button>
+                        <button class="status-btn completed-btn" onclick="markAsCompleted(${task.id})" ${task.completed ? 'disabled' : ''}>
+                            ✅ Complete
+                        </button>
+                        <button class="delete-btn" onclick="deleteTask(${task.id})">
+                            🗑️ Delete
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateProgressDashboard() {
+            const total = tasks.length;
+            const completed = tasks.filter(task => task.completed).length;
+            const pending = total - completed;
+            
+            console.log(`📊 Updating dashboard - Total: ${total}, Completed: ${completed}, Pending: ${pending}`);
+            
+            // Update main statistics
+            document.getElementById('totalTasks').textContent = total;
+            document.getElementById('completedTasks').textContent = completed;
+            document.getElementById('pendingTasks').textContent = pending;
+        }
+
+        function escapeHtml(unsafe) {
+            return unsafe
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
